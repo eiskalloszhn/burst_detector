@@ -83,7 +83,7 @@ namespace{
                             (code_point >= 0x1F300 && code_point <= 0x1F5FF) ||
                             (code_point >= 0x1F600 && code_point <= 0x1F64F) ||
                             (code_point >= 0x1F680 && code_point <= 0x1F6FF) ||
-                            (code_point >= 0x1F900 && code_point <= 0x1FAFF);
+                            (code_point >= 0x1F900 && code_point <= 0x1FAFF) || (code_point == 0x200D);
             bool is_punctuation =   (code_point >= 0x21 && code_point <= 0x2F && code_point != 0x27) ||
                                     (code_point >= 0x3A && code_point <= 0x40) ||
                                     (code_point >= 0x5B && code_point <= 0x60) ||

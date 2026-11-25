@@ -35,7 +35,7 @@ namespace {
     auto token_to_int(const std::string& token){
         int64_t result = 0;
         for(unsigned char c: token){
-            result = (int64_t) ( (__int128) result * p_word + c ) % q;
+            result = (int64_t) ( ( (__int128) result * p_word + c ) % q );
         }
         return result;
     };

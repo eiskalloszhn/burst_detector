@@ -1,6 +1,7 @@
 # pragma once
 
 #include "record.hpp"
+#include "parser.hpp"
 
 #include <optional>
 #include <string>
