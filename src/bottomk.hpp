@@ -6,7 +6,7 @@
 // BottomK sketch for distinct element count (F0) estimation
 class BottomK{
     public:
-        static constexpr size_t K = 200;                 // sketch capacity
+        inline static size_t K = 200;                    // sketch capacity (overridable at runtime for sweeps)
         
         BottomK() : k(K) {}
         void insert_sketch(double value);               // insert new value into sketch

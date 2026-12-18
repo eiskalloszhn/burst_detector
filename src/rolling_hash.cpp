@@ -90,10 +90,10 @@ void rolling_hash(SlidingWindow& sw,
     auto process_5gram = [&](int64_t h, size_t idx){
         if(known_hitters.count(h)){                                                 // if the hash is a known high frequency 5-gram
             bottomk_map[h].insert_sketch(author_hash);                              // update BottomK with new author found
-        }
 
-        if(reverse_map.find(h) == reverse_map.end()){                               // if it is not saved in the reverse_msp
-            reverse_map.emplace(h, std::make_pair(tokens_to_phrase(idx), link));    // insert text and first occurence link with its hash as key
+            if(reverse_map.find(h) == reverse_map.end()){                               // if it is not saved in the reverse_msp
+                reverse_map.emplace(h, std::make_pair(tokens_to_phrase(idx), link));    // insert text and first occurence link with its hash as key
+            }
         }
 
         sw.process(h, timestamp);                                                   // process stream element in Sliding Window

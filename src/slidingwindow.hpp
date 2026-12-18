@@ -6,9 +6,9 @@
 #include <deque>
 
 
-constexpr int64_t WINDOW_SIZE = 7889238LL;  // 3 months: Sliding WIndow length
+inline int64_t WINDOW_SIZE = 7889238LL;  // 3 months: Sliding WIndow length
 constexpr int64_t BUCKET_SIZE = 604800LL;   // 1 week: Bucket length
-constexpr int B = 3;                        // at most B + 1 buckets per level
+inline int B = 3;                            // at most B + 1 buckets per level
 
 // Stream sections, time-based 
 struct Bucket{

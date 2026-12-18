@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -32,11 +33,29 @@ using clk = std::chrono::steady_clock;
 
 // Configuration
 namespace cfg {
-    constexpr size_t SKETCH_SIZE    = 70000;        // Misra Gries counters per bucket (s)
-    constexpr double MIN_SCORE      = 2.0;          // burst score needed to flag a phrase
-    constexpr double MIN_AUTHORS    = 8;            // distinct authors needed to confirm a burst
-    constexpr double MIN_RATIO      = 0.05;         // distinct authors / occurrences (bot filtering)
-    constexpr int    PROGRESS_EVERY = 100000;       // records between progress lines / stats rows
+    // Defaults; each one can be overridden by an environment variable (used by tests/sweep.py)
+    inline size_t SKETCH_SIZE    = 70000;       // Misra Gries counters per bucket (s)        BD_SKETCH_SIZE
+    inline double MIN_SCORE      = 2.0;         // burst score needed to flag a phrase        BD_MIN_SCORE
+    inline double MIN_AUTHORS    = 8;           // distinct authors needed to confirm a burst BD_MIN_AUTHORS
+    inline double MIN_RATIO      = 0.05;        // distinct authors / occurrences             BD_MIN_RATIO
+    constexpr int PROGRESS_EVERY = 100000;      // records between progress lines / stats rows
+                                                // (BD_PROGRESS_EVERY overrides it, see below)
+    inline int    PROGRESS       = PROGRESS_EVERY;
+
+    static void load_from_env() {
+        auto num = [](const char* name, double def) {
+            const char* v = std::getenv(name);
+            return v ? std::atof(v) : def;
+        };
+        SKETCH_SIZE      = (size_t) num("BD_SKETCH_SIZE", (double) SKETCH_SIZE);
+        MIN_SCORE        = num("BD_MIN_SCORE", MIN_SCORE);
+        MIN_AUTHORS      = num("BD_MIN_AUTHORS", MIN_AUTHORS);
+        MIN_RATIO        = num("BD_MIN_RATIO", MIN_RATIO);
+        PROGRESS         = (int) num("BD_PROGRESS_EVERY", PROGRESS);
+        BottomK::K       = (size_t) num("BD_BOTTOMK_K", (double) BottomK::K);   // Bottom-k size k
+        B                = (int) num("BD_B", B);                                // DGIM: max B+1 buckets per level
+        WINDOW_SIZE      = (int64_t) (num("BD_WINDOW_DAYS", WINDOW_SIZE / 86400.0) * 86400.0);
+    }
 }
 
 // Elapsed seconds between two time points
@@ -155,6 +174,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    cfg::load_from_env();   // optional parameter overrides from environment variables
+
     Merger merger({argv[1], argv[2]});
     SlidingWindow sw(cfg::SKETCH_SIZE);
     ReverseMap reverse_map;
@@ -205,7 +226,7 @@ int main(int argc, char* argv[]) {
             }
 
             // Log statistics
-            if (records % cfg::PROGRESS_EVERY == 0) {
+            if (records % cfg::PROGRESS == 0) {
                 std::cout << "processed: " << records << std::endl;
                 stats.row(records, sw, reverse_map.size(), known_hitters.size(),
                           bottomk_map.size(), query_ms);
